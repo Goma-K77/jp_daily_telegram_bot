@@ -26,10 +26,13 @@ def fmt_word(r):
     return f"{head}: {meaning}+({level})"
 
 def main():
-    n4 = load_csv("n4_words.csv")
-    n5 = load_csv("n5_words.csv")
-    sents = load_csv("sentences.csv")
-    kata = load_csv("katakana_examples.csv")
+    try:
+        n4 = load_csv("n4_words.csv")
+        n5 = load_csv("n5_words.csv")
+        sents = load_csv("sentences.csv")  # columns: order,date,sentence,translation_ko
+        kata = load_csv("katakana_examples.csv")
+    except FileNotFoundError as e:
+        print("Missing file:", e, file=sys.stderr); sys.exit(1)
 
     target = os.environ.get("STUDY_DATE") or seoul_today()
 
@@ -41,28 +44,21 @@ def main():
     if not (n4_today and n5_today and s_today and k_today):
         print("Missing data for date:", target, file=sys.stderr); sys.exit(1)
 
-    # Format message
     lines = []
     lines.append("📚 今日のN5/N4 単語 + 文 + カタカナ")
     lines.append(f"🗓 {target}")
     lines.append("")
 
-    # Words (6 N4 + 4 N5)
+    # 10 words (6 N4 + 4 N5 expected)
     words = n4_today + n5_today
     words = words[:10]
     for w in words:
         lines.append("・ " + fmt_word(w))
 
-    # Sentence block
+    # Sentence block (furigana already embedded in CSV)
     s = s_today[0]
     lines += ["", "◎ 오늘의 문장 ◎", ""]
-    # 1) 한자 문장
-    lines.append(s['sentence_kana'])
-    # 2) 히라가나/가타카나 라인 (여기서는 가타카나 제공)
-    lines.append(s['sentence_katakana'])
-    # 3) 훈독/음독 안내: 가나 독음 제공
-    lines.append("독음: " + s['sentence_katakana'])
-    # 4) 뜻 풀이
+    lines.append(s['sentence'])           # e.g., 今日(きょう)は天気(てんき)がいいです。
     lines.append("뜻 풀이: " + s['translation_ko'])
     lines.append("")
 
