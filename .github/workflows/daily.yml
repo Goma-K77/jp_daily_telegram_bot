@@ -1,0 +1,29 @@
+name: Daily JP Telegram
+
+on:
+  schedule:
+    - cron: "0 0 * * *"  # 00:00 UTC = 09:00 KST
+  workflow_dispatch:
+    inputs:
+      study_date:
+        description: 'Override date (YYYY-MM-DD, KST)'
+        required: false
+        default: ''
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install requests
+      - name: Send daily JP message
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          STUDY_DATE: ${{ github.event.inputs.study_date }}
+        run: python send_daily_jp.py
